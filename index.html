@@ -3,7 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Binaural Waves</title>
+    <title>Binaural Waves — Free Binaural Beats for Focus, Sleep & Relaxation</title>
+    
+    <!-- SEO & Social Sharing -->
+    <meta name="description" content="Free, open-source binaural beats generator. Use stereo headphones to enhance focus, meditation, and sleep with customizable frequencies and smart timers.">
+    <meta name="keywords" content="binaural beats, focus, meditation, sleep, brainwave, relaxation, alpha waves">
+    <meta name="author" content="Matt Johnson">
+    
+    <!-- Open Graph (Facebook, Discord, etc.) -->
+    <meta property="og:title" content="Binaural Waves — Free Binaural Beats Generator">
+    <meta property="og:description" content="Free, open-source binaural beats for focus, meditation, and sleep. No ads, no tracking, no signups.">
+    <meta property="og:url" content="https://mattj.github.io/binaural-beats/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3Crect fill='%230d1117' width='1200' height='630'/%3E%3Ctext x='50%25' y='50%25' font-size='72' font-weight='bold' fill='%23818cf8' text-anchor='middle' dominant-baseline='middle' font-family='system-ui'%3EBinaural Waves%3C/text%3E%3Ctext x='50%25' y='65%25' font-size='32' fill='%238b949e' text-anchor='middle' dominant-baseline='middle' font-family='system-ui'%3EFocus. Sleep. Relax.%3C/text%3E%3C/svg%3E">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Binaural Waves — Free Binaural Beats Generator">
+    <meta name="twitter:description" content="Free, open-source binaural beats for focus, meditation, and sleep. No ads, no tracking.">
+    <meta name="twitter:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E%3Crect fill='%230d1117' width='1200' height='630'/%3E%3Ctext x='50%25' y='50%25' font-size='72' font-weight='bold' fill='%23818cf8' text-anchor='middle' dominant-baseline='middle' font-family='system-ui'%3EBinaural Waves%3C/text%3E%3Ctext x='50%25' y='65%25' font-size='32' fill='%238b949e' text-anchor='middle' dominant-baseline='middle' font-family='system-ui'%3EFocus. Sleep. Relax.%3C/text%3E%3C/svg%3E">
+    
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -20,6 +39,10 @@
             --indigo-bg:#1e1b4b;
             --rose:     #fb7185;
             --rose-bg:  #4c0519;
+            --emerald:  #34d399;
+            --emerald-bg:#022c22;
+            --amber:    #fbbf24;
+            --amber-bg: #1c1400;
         }
 
         body {
@@ -173,6 +196,128 @@
             color: var(--rose);
         }
 
+        /* ── Timer section ── */
+        .timer-section {
+            margin-top: 1.25rem;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .timer-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        .timer-section-header span {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        #timerDisplay {
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+        #timerDisplay.running { color: var(--emerald); }
+        #timerDisplay.ending  { color: var(--amber); }
+
+        /* Timer mode tabs */
+        .timer-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 0.75rem;
+        }
+        .timer-tab {
+            flex: 1;
+            padding: 0.4rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .timer-tab:hover { color: var(--text); border-color: var(--border2); }
+        .timer-tab.active-sleep {
+            background: var(--indigo-bg);
+            border-color: var(--indigo);
+            color: var(--indigo);
+        }
+        .timer-tab.active-focus {
+            background: var(--amber-bg);
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        /* Timer duration buttons */
+        .timer-durations {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 0.875rem;
+        }
+        .dur-btn {
+            flex: 1;
+            padding: 0.4rem 0.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+        }
+        .dur-btn:hover { color: var(--text); border-color: var(--border2); }
+        .dur-btn.selected-sleep {
+            background: var(--indigo-bg);
+            border-color: var(--indigo);
+            color: var(--indigo);
+        }
+        .dur-btn.selected-focus {
+            background: var(--amber-bg);
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        /* Progress bar */
+        .timer-progress-wrap {
+            height: 3px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.875rem;
+        }
+        #timerProgress {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            background: var(--emerald);
+            transition: width 1s linear, background 0.5s;
+        }
+
+        /* Timer start/cancel button */
+        #timerBtn {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 8px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        #timerBtn:hover { color: var(--text); border-color: var(--border2); background: var(--surface); }
+        #timerBtn.active { border-color: var(--rose); color: var(--rose); background: var(--rose-bg); }
+
         /* Status */
         .status {
             display: grid;
@@ -282,6 +427,29 @@
         <span id="playLabel">Start tones</span>
     </button>
 
+    <!-- Timer -->
+    <div class="timer-section">
+        <div class="timer-section-header">
+            <span>Timer</span>
+            <span id="timerDisplay">--:--</span>
+        </div>
+
+        <div class="timer-tabs">
+            <button class="timer-tab active-sleep" id="tabSleep" onclick="setTimerMode('sleep')">😴 Sleep</button>
+            <button class="timer-tab" id="tabFocus" onclick="setTimerMode('focus')">🎯 Focus</button>
+        </div>
+
+        <div class="timer-durations" id="timerDurations">
+            <!-- populated by JS -->
+        </div>
+
+        <div class="timer-progress-wrap">
+            <div id="timerProgress"></div>
+        </div>
+
+        <button id="timerBtn" onclick="toggleTimer()">Set timer</button>
+    </div>
+
     <div class="status">
         <div class="stat">
             <span class="n" id="leftHz">200</span>
@@ -302,24 +470,22 @@
 </div>
 
 <script>
+    // ── Audio ──────────────────────────────────────────────────────────────
     let audioCtx = null, leftOsc = null, rightOsc = null, gainNode = null;
     let analyserL = null, analyserR = null;
     let isPlaying = false, animFrame = null;
 
     const WAVE_COLORS = {
-        delta: '#a78bfa',
-        theta: '#34d399',
-        alpha: '#60a5fa',
-        beta:  '#fbbf24',
-        gamma: '#f87171'
+        delta: '#a78bfa', theta: '#34d399', alpha: '#60a5fa',
+        beta: '#fbbf24',  gamma: '#f87171'
     };
 
     function getWaveInfo(f) {
-        if (f < 4)  return { label: 'Delta', color: WAVE_COLORS.delta };
-        if (f < 8)  return { label: 'Theta', color: WAVE_COLORS.theta };
-        if (f < 12) return { label: 'Alpha', color: WAVE_COLORS.alpha };
+        if (f < 4)   return { label: 'Delta', color: WAVE_COLORS.delta };
+        if (f < 8)   return { label: 'Theta', color: WAVE_COLORS.theta };
+        if (f < 12)  return { label: 'Alpha', color: WAVE_COLORS.alpha };
         if (f <= 30) return { label: 'Beta',  color: WAVE_COLORS.beta  };
-        return              { label: 'Gamma', color: WAVE_COLORS.gamma };
+        return               { label: 'Gamma', color: WAVE_COLORS.gamma };
     }
 
     const baseFreqEl = document.getElementById('baseFreq');
@@ -339,7 +505,7 @@
         badge.textContent = info.label;
         badge.style.color = info.color;
         badge.style.borderColor = info.color + '44';
-        badge.style.background = info.color + '18';
+        badge.style.background  = info.color + '18';
     }
 
     function clearPresets() {
@@ -367,25 +533,18 @@
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         gainNode = audioCtx.createGain();
         gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-
-        leftOsc = audioCtx.createOscillator();
+        leftOsc  = audioCtx.createOscillator();
         rightOsc = audioCtx.createOscillator();
-        leftOsc.type = 'sine';
-        rightOsc.type = 'sine';
-
+        leftOsc.type = 'sine'; rightOsc.type = 'sine';
         const lPan = audioCtx.createStereoPanner(); lPan.pan.value = -1;
-        const rPan = audioCtx.createStereoPanner(); rPan.pan.value = 1;
-
+        const rPan = audioCtx.createStereoPanner(); rPan.pan.value =  1;
         analyserL = audioCtx.createAnalyser(); analyserL.fftSize = 512;
         analyserR = audioCtx.createAnalyser(); analyserR.fftSize = 512;
-
         leftOsc.connect(analyserL);  analyserL.connect(lPan); lPan.connect(gainNode);
         rightOsc.connect(analyserR); analyserR.connect(rPan); rPan.connect(gainNode);
         gainNode.connect(audioCtx.destination);
-
         updateFrequencies();
-        leftOsc.start();
-        rightOsc.start();
+        leftOsc.start(); rightOsc.start();
     }
 
     function updateFrequencies() {
@@ -406,7 +565,6 @@
         const icon  = document.getElementById('playIcon');
         const label = document.getElementById('playLabel');
         const vol   = parseInt(volumeEl.value) / 100;
-
         if (!isPlaying) {
             audioCtx.resume();
             gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.15);
@@ -424,9 +582,11 @@
             isPlaying = false;
             cancelAnimationFrame(animFrame);
             clearViz();
+            cancelTimer();
         }
     }
 
+    // ── Visualizer ─────────────────────────────────────────────────────────
     const canvas = document.getElementById('vizCanvas');
     const ctx2d  = canvas.getContext('2d');
 
@@ -440,25 +600,21 @@
         canvas.style.height = '48px';
     }
 
-    function clearViz() {
-        ctx2d.clearRect(0, 0, canvas.offsetWidth, 48);
-    }
+    function clearViz() { ctx2d.clearRect(0, 0, canvas.offsetWidth, 48); }
 
     function drawViz() {
         if (!isPlaying) return;
         const W = canvas.offsetWidth, H = 48;
         ctx2d.clearRect(0, 0, W, H);
-
-        const beat = parseInt(beatFreqEl.value);
+        const beat  = parseInt(beatFreqEl.value);
         const color = getWaveInfo(beat).color;
-
         function drawWave(analyser, alpha) {
             const buf = new Uint8Array(analyser.frequencyBinCount);
             analyser.getByteTimeDomainData(buf);
             ctx2d.beginPath();
             ctx2d.strokeStyle = color;
             ctx2d.globalAlpha = alpha;
-            ctx2d.lineWidth = 1.5;
+            ctx2d.lineWidth   = 1.5;
             const step = W / buf.length;
             for (let i = 0; i < buf.length; i++) {
                 const x = i * step;
@@ -467,17 +623,182 @@
             }
             ctx2d.stroke();
         }
-
         drawWave(analyserL, 0.9);
         drawWave(analyserR, 0.45);
         ctx2d.globalAlpha = 1;
-
         animFrame = requestAnimationFrame(drawViz);
     }
 
+    // ── Timer ──────────────────────────────────────────────────────────────
+    const TIMER_MODES = {
+        sleep: {
+            durations: [
+                { label: '30 min', seconds: 30 * 60 },
+                { label: '60 min', seconds: 60 * 60 },
+                { label: '90 min', seconds: 90 * 60 },
+            ],
+            // Sleep timer fades slowly over 3 minutes at the end
+            fadeStartAt: 180,
+            activeClass: 'active-sleep',
+            selectedClass: 'selected-sleep',
+            progressColor: '#818cf8'
+        },
+        focus: {
+            durations: [
+                { label: '25 min', seconds: 25 * 60 },
+                { label: '45 min', seconds: 45 * 60 },
+                { label: '90 min', seconds: 90 * 60 },
+            ],
+            // Focus timer cuts cleanly with a short 5s fade
+            fadeStartAt: 5,
+            activeClass: 'active-focus',
+            selectedClass: 'selected-focus',
+            progressColor: '#fbbf24'
+        }
+    };
+
+    let timerMode       = 'sleep';
+    let selectedSeconds = TIMER_MODES.sleep.durations[1].seconds; // default 60 min
+    let timerInterval   = null;
+    let timerRemaining  = 0;
+    let timerTotal      = 0;
+    let timerRunning    = false;
+
+    function setTimerMode(mode) {
+        timerMode = mode;
+        // Update tabs
+        document.getElementById('tabSleep').className = 'timer-tab' + (mode === 'sleep' ? ' active-sleep' : '');
+        document.getElementById('tabFocus').className = 'timer-tab' + (mode === 'focus' ? ' active-focus' : '');
+        // Default to first duration of this mode
+        selectedSeconds = TIMER_MODES[mode].durations[0].seconds;
+        renderDurationButtons();
+        resetTimerDisplay();
+    }
+
+    function renderDurationButtons() {
+        const cfg  = TIMER_MODES[timerMode];
+        const wrap = document.getElementById('timerDurations');
+        wrap.innerHTML = '';
+        cfg.durations.forEach((d, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'dur-btn' + (d.seconds === selectedSeconds ? ' ' + cfg.selectedClass : '');
+            btn.textContent = d.label;
+            btn.onclick = () => {
+                if (timerRunning) return;
+                selectedSeconds = d.seconds;
+                renderDurationButtons();
+                resetTimerDisplay();
+            };
+            wrap.appendChild(btn);
+        });
+    }
+
+    function formatTime(s) {
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    }
+
+    function resetTimerDisplay() {
+        const disp = document.getElementById('timerDisplay');
+        disp.textContent = formatTime(selectedSeconds);
+        disp.className = '';
+        document.getElementById('timerProgress').style.width = '0%';
+        document.getElementById('timerProgress').style.background = TIMER_MODES[timerMode].progressColor;
+        document.getElementById('timerBtn').textContent = 'Set timer';
+        document.getElementById('timerBtn').classList.remove('active');
+    }
+
+    function toggleTimer() {
+        if (timerRunning) {
+            cancelTimer();
+        } else {
+            startTimer();
+        }
+    }
+
+    function startTimer() {
+        // Auto-start audio if not playing
+        if (!isPlaying) togglePlay();
+
+        timerTotal     = selectedSeconds;
+        timerRemaining = selectedSeconds;
+        timerRunning   = true;
+
+        const disp = document.getElementById('timerDisplay');
+        const prog = document.getElementById('timerProgress');
+        const btn  = document.getElementById('timerBtn');
+        const cfg  = TIMER_MODES[timerMode];
+
+        disp.className = 'running';
+        prog.style.background = cfg.progressColor;
+        btn.textContent = 'Cancel timer';
+        btn.classList.add('active');
+
+        timerInterval = setInterval(() => {
+            timerRemaining--;
+            disp.textContent = formatTime(timerRemaining);
+            prog.style.width = ((timerTotal - timerRemaining) / timerTotal * 100) + '%';
+
+            // Warning color in last 60s
+            if (timerRemaining <= 60) disp.className = 'ending';
+
+            // Fade out logic
+            if (timerRemaining <= cfg.fadeStartAt && isPlaying && gainNode) {
+                const targetVol = Math.max(0, (timerRemaining / cfg.fadeStartAt)) * (parseInt(volumeEl.value) / 100);
+                gainNode.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.3);
+            }
+
+            // Done
+            if (timerRemaining <= 0) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                disp.textContent = 'Done!';
+                disp.className = '';
+                prog.style.width = '100%';
+                btn.textContent = 'Set timer';
+                btn.classList.remove('active');
+                // Stop audio
+                if (isPlaying) {
+                    gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.5);
+                    setTimeout(() => {
+                        if (!isPlaying) return;
+                        const playBtn = document.getElementById('playBtn');
+                        const icon    = document.getElementById('playIcon');
+                        const label   = document.getElementById('playLabel');
+                        audioCtx.suspend();
+                        playBtn.classList.remove('playing');
+                        icon.innerHTML = PLAY_ICON;
+                        label.textContent = 'Start tones';
+                        isPlaying = false;
+                        cancelAnimationFrame(animFrame);
+                        clearViz();
+                    }, 1500);
+                }
+                // Reset progress bar after 3s
+                setTimeout(() => {
+                    prog.style.width = '0%';
+                    disp.textContent = formatTime(selectedSeconds);
+                }, 3000);
+            }
+        }, 1000);
+    }
+
+    function cancelTimer() {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        // Restore full volume
+        if (gainNode && isPlaying) {
+            gainNode.gain.setTargetAtTime(parseInt(volumeEl.value) / 100, audioCtx.currentTime, 0.1);
+        }
+        resetTimerDisplay();
+    }
+
+    // ── Init ───────────────────────────────────────────────────────────────
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
     updateDisplay();
+    setTimerMode('sleep');
 </script>
 </body>
 </html>
