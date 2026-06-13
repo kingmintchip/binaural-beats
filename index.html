@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binaural Waves</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:       #0d1117;
+            --surface:  #161b22;
+            --surface2: #1c2128;
+            --border:   rgba(255,255,255,0.08);
+            --border2:  rgba(255,255,255,0.15);
+            --text:     #e6edf3;
+            --muted:    #8b949e;
+            --subtle:   #484f58;
+            --indigo:   #818cf8;
+            --indigo-bg:#1e1b4b;
+            --rose:     #fb7185;
+            --rose-bg:  #4c0519;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 1.75rem; }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+        .header p { font-size: 0.8125rem; color: var(--muted); }
+
+        /* Presets */
+        .presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .preset-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 0.75rem;
+            padding: 0.6rem 0.25rem;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+            line-height: 1.4;
+        }
+        .preset-btn:hover { border-color: var(--border2); color: var(--text); }
+        .preset-btn.active {
+            background: var(--indigo-bg);
+            border-color: var(--indigo);
+            color: var(--indigo);
+        }
+        .preset-btn strong { display: block; font-weight: 600; }
+        .preset-btn span { font-size: 0.6875rem; opacity: 0.8; }
+
+        /* Visualizer */
+        .viz {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .viz-ear {
+            font-size: 0.6875rem;
+            color: var(--subtle);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        #vizCanvas { flex: 1; height: 48px; display: block; }
+
+        /* Controls */
+        .controls { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.75rem; }
+        .ctrl-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.5rem;
+        }
+        .ctrl-header label { font-size: 0.8125rem; color: var(--muted); }
+        .ctrl-header .val {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: var(--surface2);
+            border-radius: 2px;
+            outline: none;
+            border: 1px solid var(--border);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--indigo);
+            cursor: pointer;
+            border: 2px solid var(--bg);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--indigo);
+            cursor: pointer;
+            border: 2px solid var(--bg);
+        }
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.375rem;
+        }
+        .range-labels span { font-size: 0.625rem; color: var(--subtle); }
+
+        /* Play button */
+        #playBtn {
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: 12px;
+            border: 1px solid var(--border2);
+            background: transparent;
+            color: var(--text);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        #playBtn:hover { background: var(--surface2); }
+        #playBtn.playing {
+            background: var(--rose-bg);
+            border-color: var(--rose);
+            color: var(--rose);
+        }
+
+        /* Status */
+        .status {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 1.25rem;
+        }
+        .stat {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+        .stat .n {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            display: block;
+        }
+        .stat .l { font-size: 0.625rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .wave-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            background: var(--indigo-bg);
+            color: var(--indigo);
+            border: 1px solid rgba(129,140,248,0.3);
+        }
+
+        /* Footer note */
+        .note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--subtle);
+            margin-top: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+
+    <div class="header">
+        <h1>Binaural Waves</h1>
+        <p>Use stereo headphones for the binaural effect to work</p>
+    </div>
+
+    <div class="presets" id="presets">
+        <button class="preset-btn" data-base="200" data-beat="2" onclick="applyPreset(this)">
+            <strong>Sleep</strong><span>2 Hz delta</span>
+        </button>
+        <button class="preset-btn" data-base="200" data-beat="6" onclick="applyPreset(this)">
+            <strong>Meditate</strong><span>6 Hz theta</span>
+        </button>
+        <button class="preset-btn active" data-base="200" data-beat="10" onclick="applyPreset(this)">
+            <strong>Focus</strong><span>10 Hz alpha</span>
+        </button>
+        <button class="preset-btn" data-base="200" data-beat="20" onclick="applyPreset(this)">
+            <strong>Alert</strong><span>20 Hz beta</span>
+        </button>
+    </div>
+
+    <div class="viz">
+        <span class="viz-ear">L</span>
+        <canvas id="vizCanvas"></canvas>
+        <span class="viz-ear">R</span>
+    </div>
+
+    <div class="controls">
+        <div>
+            <div class="ctrl-header">
+                <label for="baseFreq">Base frequency (left ear)</label>
+                <span class="val" id="baseVal">200 Hz</span>
+            </div>
+            <input type="range" id="baseFreq" min="100" max="500" step="1" value="200">
+        </div>
+        <div>
+            <div class="ctrl-header">
+                <label for="beatFreq">Beat frequency (right offset)</label>
+                <span class="val" id="beatVal">10 Hz</span>
+            </div>
+            <input type="range" id="beatFreq" min="1" max="40" step="1" value="10">
+            <div class="range-labels">
+                <span>Delta 1–4</span>
+                <span>Theta 4–8</span>
+                <span>Alpha 8–12</span>
+                <span>Beta 12–30</span>
+            </div>
+        </div>
+        <div>
+            <div class="ctrl-header">
+                <label for="volume">Volume</label>
+                <span class="val" id="volVal">50%</span>
+            </div>
+            <input type="range" id="volume" min="0" max="100" step="1" value="50">
+        </div>
+    </div>
+
+    <button id="playBtn" onclick="togglePlay()">
+        <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="5,3 19,12 5,21"/>
+        </svg>
+        <span id="playLabel">Start tones</span>
+    </button>
+
+    <div class="status">
+        <div class="stat">
+            <span class="n" id="leftHz">200</span>
+            <span class="l">Left ear Hz</span>
+        </div>
+        <div class="stat">
+            <span class="n" id="rightHz">210</span>
+            <span class="l">Right ear Hz</span>
+        </div>
+        <div class="stat">
+            <span class="n" id="beatHz">10</span>
+            <span class="l">Beat Hz</span>
+            <div><span class="wave-badge" id="waveBadge">Alpha</span></div>
+        </div>
+    </div>
+
+    <p class="note">&#127911; Headphones required &nbsp;·&nbsp; No audio data is stored or transmitted</p>
+</div>
+
+<script>
+    let audioCtx = null, leftOsc = null, rightOsc = null, gainNode = null;
+    let analyserL = null, analyserR = null;
+    let isPlaying = false, animFrame = null;
+
+    const WAVE_COLORS = {
+        delta: '#a78bfa',
+        theta: '#34d399',
+        alpha: '#60a5fa',
+        beta:  '#fbbf24',
+        gamma: '#f87171'
+    };
+
+    function getWaveInfo(f) {
+        if (f < 4)  return { label: 'Delta', color: WAVE_COLORS.delta };
+        if (f < 8)  return { label: 'Theta', color: WAVE_COLORS.theta };
+        if (f < 12) return { label: 'Alpha', color: WAVE_COLORS.alpha };
+        if (f <= 30) return { label: 'Beta',  color: WAVE_COLORS.beta  };
+        return              { label: 'Gamma', color: WAVE_COLORS.gamma };
+    }
+
+    const baseFreqEl = document.getElementById('baseFreq');
+    const beatFreqEl = document.getElementById('beatFreq');
+    const volumeEl   = document.getElementById('volume');
+
+    function updateDisplay() {
+        const base = parseInt(baseFreqEl.value);
+        const beat = parseInt(beatFreqEl.value);
+        document.getElementById('baseVal').textContent = base + ' Hz';
+        document.getElementById('beatVal').textContent = beat + ' Hz';
+        document.getElementById('leftHz').textContent  = base;
+        document.getElementById('rightHz').textContent = base + beat;
+        document.getElementById('beatHz').textContent  = beat;
+        const info = getWaveInfo(beat);
+        const badge = document.getElementById('waveBadge');
+        badge.textContent = info.label;
+        badge.style.color = info.color;
+        badge.style.borderColor = info.color + '44';
+        badge.style.background = info.color + '18';
+    }
+
+    function clearPresets() {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function applyPreset(btn) {
+        clearPresets();
+        btn.classList.add('active');
+        baseFreqEl.value = btn.dataset.base;
+        beatFreqEl.value = btn.dataset.beat;
+        updateDisplay();
+        if (audioCtx) updateFrequencies();
+    }
+
+    baseFreqEl.addEventListener('input', () => { clearPresets(); updateDisplay(); if (audioCtx) updateFrequencies(); });
+    beatFreqEl.addEventListener('input', () => { clearPresets(); updateDisplay(); if (audioCtx) updateFrequencies(); });
+    volumeEl.addEventListener('input', () => {
+        const v = parseInt(volumeEl.value);
+        document.getElementById('volVal').textContent = v + '%';
+        if (gainNode) gainNode.gain.setTargetAtTime(v / 100, audioCtx.currentTime, 0.05);
+    });
+
+    function initAudio() {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+
+        leftOsc = audioCtx.createOscillator();
+        rightOsc = audioCtx.createOscillator();
+        leftOsc.type = 'sine';
+        rightOsc.type = 'sine';
+
+        const lPan = audioCtx.createStereoPanner(); lPan.pan.value = -1;
+        const rPan = audioCtx.createStereoPanner(); rPan.pan.value = 1;
+
+        analyserL = audioCtx.createAnalyser(); analyserL.fftSize = 512;
+        analyserR = audioCtx.createAnalyser(); analyserR.fftSize = 512;
+
+        leftOsc.connect(analyserL);  analyserL.connect(lPan); lPan.connect(gainNode);
+        rightOsc.connect(analyserR); analyserR.connect(rPan); rPan.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        updateFrequencies();
+        leftOsc.start();
+        rightOsc.start();
+    }
+
+    function updateFrequencies() {
+        if (!audioCtx) return;
+        const base = parseInt(baseFreqEl.value);
+        const beat = parseInt(beatFreqEl.value);
+        const t = audioCtx.currentTime;
+        leftOsc.frequency.setTargetAtTime(base, t, 0.05);
+        rightOsc.frequency.setTargetAtTime(base + beat, t, 0.05);
+    }
+
+    const PLAY_ICON  = '<polygon points="5,3 19,12 5,21"/>';
+    const PAUSE_ICON = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+
+    function togglePlay() {
+        if (!audioCtx) initAudio();
+        const btn   = document.getElementById('playBtn');
+        const icon  = document.getElementById('playIcon');
+        const label = document.getElementById('playLabel');
+        const vol   = parseInt(volumeEl.value) / 100;
+
+        if (!isPlaying) {
+            audioCtx.resume();
+            gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.15);
+            btn.classList.add('playing');
+            icon.innerHTML = PAUSE_ICON;
+            label.textContent = 'Stop tones';
+            isPlaying = true;
+            drawViz();
+        } else {
+            gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+            setTimeout(() => { if (!isPlaying) audioCtx.suspend(); }, 500);
+            btn.classList.remove('playing');
+            icon.innerHTML = PLAY_ICON;
+            label.textContent = 'Start tones';
+            isPlaying = false;
+            cancelAnimationFrame(animFrame);
+            clearViz();
+        }
+    }
+
+    const canvas = document.getElementById('vizCanvas');
+    const ctx2d  = canvas.getContext('2d');
+
+    function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.offsetWidth;
+        canvas.width  = w * dpr;
+        canvas.height = 48 * dpr;
+        ctx2d.scale(dpr, dpr);
+        canvas.style.width  = w + 'px';
+        canvas.style.height = '48px';
+    }
+
+    function clearViz() {
+        ctx2d.clearRect(0, 0, canvas.offsetWidth, 48);
+    }
+
+    function drawViz() {
+        if (!isPlaying) return;
+        const W = canvas.offsetWidth, H = 48;
+        ctx2d.clearRect(0, 0, W, H);
+
+        const beat = parseInt(beatFreqEl.value);
+        const color = getWaveInfo(beat).color;
+
+        function drawWave(analyser, alpha) {
+            const buf = new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteTimeDomainData(buf);
+            ctx2d.beginPath();
+            ctx2d.strokeStyle = color;
+            ctx2d.globalAlpha = alpha;
+            ctx2d.lineWidth = 1.5;
+            const step = W / buf.length;
+            for (let i = 0; i < buf.length; i++) {
+                const x = i * step;
+                const y = (buf[i] / 128.0) * (H / 2);
+                i === 0 ? ctx2d.moveTo(x, y) : ctx2d.lineTo(x, y);
+            }
+            ctx2d.stroke();
+        }
+
+        drawWave(analyserL, 0.9);
+        drawWave(analyserR, 0.45);
+        ctx2d.globalAlpha = 1;
+
+        animFrame = requestAnimationFrame(drawViz);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    updateDisplay();
+</script>
+</body>
+</html>
