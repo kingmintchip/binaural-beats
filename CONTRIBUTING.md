@@ -4,7 +4,7 @@ Thanks for your interest in contributing! Here are a few guidelines:
 
 ## Reporting Issues
 
-Found a bug or have a feature request? [Open an issue](https://github.com/mattj/binaural-beats/issues) with:
+Found a bug or have a feature request? [Open an issue](https://github.com/kingmintchip/binaural-beats/issues) with:
 - A clear description
 - Steps to reproduce (if it's a bug)
 - What you expected vs. what happened

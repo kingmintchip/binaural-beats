@@ -2,7 +2,7 @@
 
 A free, open-source binaural beats generator for focus, relaxation, and sleep. No signups, no ads — just you and your headphones.
 
-**[▶️ Try it now](https://mattj.github.io/binaural-beats/)**
+**[▶️ Try it now](https://kingmintchip.github.io/binaural-beats/)**
 
 ## What are binaural beats?
 
@@ -28,7 +28,7 @@ Research suggests these frequencies can help with concentration, sleep quality, 
 
 ## How to use
 
-1. **Open the app** at https://mattj.github.io/binaural-beats/
+1. **Open the app** at https://kingmintchip.github.io/binaural-beats/
 2. **Put on headphones** (required for the stereo effect)
 3. **Choose a preset** or manually adjust frequencies
 4. **Hit "Start tones"** and set a timer if you want
@@ -54,8 +54,8 @@ Built with the Web Audio API. Runs entirely in your browser — no backend, no s
 
 Good question. This is a passion project, not a business. I built it for myself and wanted to share it. If you find it valuable and want to support ongoing development:
 
-- [GitHub Sponsors](https://github.com/mattj) — Recurring support
-- [Buy Me a Coffee](https://buymeacoffee.com/mattj) — One-time tip
+- [GitHub Sponsors](https://github.com/kingmintchip) — Recurring support
+- [Buy Me a Coffee](https://buymeacoffee.com) — One-time tip
 - Star this repo — Helps others discover it
 
 ## FAQ
@@ -81,7 +81,7 @@ This is a single-file HTML app with vanilla JavaScript. No build step, no depend
 
 ```bash
 # Clone the repo
-git clone https://github.com/mattj/binaural-beats.git
+git clone https://github.com/kingmintchip/binaural-beats.git
 cd binaural-beats
 
 # Open in your browser
@@ -96,5 +96,5 @@ MIT — Do whatever you want with this code.
 
 ---
 
-**Made with ❤️ by Matt**  
-Questions? [Open an issue](https://github.com/mattj/binaural-beats/issues)
+**Made with ❤️**  
+Questions? [Open an issue](https://github.com/kingmintchip/binaural-beats/issues)
